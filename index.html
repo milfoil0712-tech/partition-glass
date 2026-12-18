@@ -121,7 +121,7 @@ details summary{padding:6px 0;font-size:12px}
 <body>
 <main>
 <h1>パーテーションガラス採寸</h1>
-<div class="version">Ver.1.2　試作版</div>
+<div class="version">Ver.1.2.2　試作版</div>
 <section class="card settings">
 <h2 class="sectiontitle">採寸・設定（mm）</h2>
 <div class="grid">
@@ -152,7 +152,7 @@ details summary{padding:6px 0;font-size:12px}
 </div></div>
 <details class="details"><summary>詳細設定</summary>
 <div class="grid compact"><div><label for="clearance">挿入クリアランス</label><input id="clearance" class="measure" inputmode="decimal" type="text" value="5"></div><div><label for="minCover">必要かかり代（任意）</label><input id="minCover" class="measure" inputmode="decimal" type="text" placeholder="未設定"></div></div>
-<p class="muted">指定したかかり代をガラス寸法に加算します。整数mmに切り捨て、幅の余りは各枚に1mmずつ配分します。必要かかり代・挿入経路はメーカー・現場仕様に合わせて確認してください。</p>
+<p class="muted">指定したかかり代をガラス寸法に加算します。原則1mm単位で幅の端数を配分し、1枚だけ1mm異なる場合は多数側の寸法に統一します（2枚で差がある場合は小さい寸法）。目地は固定し、幅の差は左右のかかり代に均等反映します。必要かかり代・挿入経路はメーカー・現場仕様に合わせて確認してください。</p>
 </details>
 </section>
 <section class="card">
@@ -205,12 +205,16 @@ function calculate(data){
  const rawH=h+target.t+target.b,cutH=floor(rawH);
  const rawTotalW=w-(n-1)*g+target.l+target.r,rawW=rawTotalW/n,baseW=floor(rawW);
  const integerTotalW=floor(rawTotalW),extra=integerTotalW-baseW*n;
- // Distribute whole-millimeter remainder among panes, preserving the specified bites for integer inputs.
+ // Keep the joint widths fixed. If only one pane would differ by 1mm,
+ // use the majority width (the smaller width for a two-pane tie).
+ const equalized=n>1&&(extra===1||extra===n-1);
+ const equalW=baseW+(equalized&&extra>n/2?1:0);
  const rows=Array.from({length:n},(_,i)=>{
-  const cutW=baseW+(i<extra?1:0);
+  const cutW=equalized?equalW:baseW+(i<extra?1:0);
   return {i:i+1,rawW,w:cutW,h:cutH,weight:kg(cutW,cutH,t)};
  });
- const remW=Math.max(0,rawTotalW-integerTotalW),remH=Math.max(0,rawH-cutH);
+ const cutTotalW=rows.reduce((s,r)=>s+r.w,0);
+ const remW=rawTotalW-cutTotalW,remH=Math.max(0,rawH-cutH);
  const actual={l:target.l-remW/2,r:target.r-remW/2,t:target.t-remH/2,b:target.b-remH/2};
  if(rows.some(r=>r.w<=0)||cutH<=0||Object.values(actual).some(v=>v<=0))return {error:'丸め後に必要なかかり代を確保できません。割付枚数・寸法を見直してください。'};
  for(const r of rows){r.cover=(r.i===1?actual.l:0)+(r.i===n?actual.r:0);r.visible=r.w-r.cover;}
@@ -218,18 +222,19 @@ function calculate(data){
  const face=(groove-t)/2,issues=[],notes=[];
  if(face<=0)issues.push('溝幅がガラス厚以下です。');
  for(const s of Object.keys(axisNames)){
-  if(target[s]>pocket[s]-c+1e-9)issues.push(axisNames[s]+'のかかり代が有効な溝深さ（クリアランス控除後）を超えています。');
+  if(Math.max(target[s],actual[s])>pocket[s]-c+1e-9)issues.push(axisNames[s]+'のかかり代が有効な溝深さ（クリアランス控除後）を超えています。');
  }
- if(fixedY&&target.t+target.b>d-c+1e-9)issues.push('上下固定：かかり代の合計が挿入可能な深さ（仮定）を超えています。');
- if(fixedX&&target.l+target.r>d-c+1e-9)issues.push('左右固定・1枚：かかり代の合計が挿入可能な深さ（仮定）を超えています。');
- if(remW>1e-9||remH>1e-9)notes.push('1mm単位への切捨てにより、実際のかかり代が指定値より小さくなります。');
+ if(fixedY&&Math.max(target.t+target.b,actual.t+actual.b)>d-c+1e-9)issues.push('上下固定：かかり代の合計が挿入可能な深さ（仮定）を超えています。');
+ if(fixedX&&Math.max(target.l+target.r,actual.l+actual.r)>d-c+1e-9)issues.push('左右固定・1枚：かかり代の合計が挿入可能な深さ（仮定）を超えています。');
+ if(equalized)notes.push('同寸調整：全'+n+'枚 W'+equalW+'mm。目地'+g+'mmは維持し、左右のかかり代を各'+(remW>0?'−':'+')+fmt(Math.abs(remW)/2)+'mm調整。');
+ if((!equalized&&remW>1e-9)||remH>1e-9)notes.push('1mm単位への切捨てにより、実際のかかり代が指定値より小さくなります。');
  if(min!==null&&Object.values(actual).some(v=>v+1e-9<min))issues.push('設定した必要かかり代を下回っています。');
  if(min===null)notes.push('必要かかり代は未設定です。');
  if(!Object.values(data.sides).every(Boolean))notes.push('押縁なしの納まりは仮算定です。挿入経路・下端のかい物・枠の実形状を現場で確認してください。');
  if(fixedY)notes.push('上下固定：同深さの溝に直線的に突き込む場合の仮算定です。');
  if(fixedX)notes.push('左右固定・1枚：横方向の仮算定です。');
  if(n>1&&(!data.sides.l||!data.sides.r))notes.push('左右固定端：施工順序と隣接ガラスの移動余地を別途確認してください。');
- return {w,h,d,groove,bead,hasBead,pocket,t,n,g,c,min,rows,rawH,cutH,remW,remH,actual,target,face,fixedX,fixedY,issues,notes,sides:data.sides,opening:data.opening,total:rows.reduce((s,r)=>s+r.weight,0)};
+ return {w,h,d,groove,bead,hasBead,pocket,t,n,g,c,min,rows,rawH,cutH,remW,remH,equalized,equalW,actual,target,face,fixedX,fixedY,issues,notes,sides:data.sides,opening:data.opening,total:rows.reduce((s,r)=>s+r.weight,0)};
 }
 function refresh(){
  document.querySelectorAll('[data-side]').forEach(b=>{const v=sides[b.dataset.side];b.checked=!v;b.parentElement.querySelector('small').textContent=v?'あり':'なし'});
@@ -237,22 +242,30 @@ function refresh(){
 function clearPdf(){pdfToken++;pdfFile=null;if(pdfUrl){URL.revokeObjectURL(pdfUrl);pdfUrl=null}$('share').hidden=true;$('download').hidden=true;$('download').removeAttribute('href');$('pdfStatus').textContent='';}
 function groupRows(rows){const m=new Map();for(const r of rows){const k=r.w+'x'+r.h;if(!m.has(k))m.set(k,{...r,qty:0});m.get(k).qty++}return [...m.values()]}
 function draw(p){
- const W=Math.max(360,p.n*86),H=Math.max(95,Math.min(280,W*p.h/p.w)),X=21,Y=47,T=5,R=8,viewW=W+64,viewH=Y+H+47;
+ const W=Math.max(320,p.n*70),H=Math.max(100,Math.min(280,W*p.h/p.w)),X=33,Y=47,viewW=W+90,viewH=Y+H+55;
  const frame='#8e999f',ink='#172334',blue='#125bc4';
  const txt=(x,y,s,size,color,extra='')=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="sans-serif" font-size="${size}" fill="${color}" ${extra}>${s}</text>`;
  const line=(x,y,u,v,stroke='#526272',sw=1)=>`<path d="M${x} ${y}L${u} ${v}" stroke="${stroke}" stroke-width="${sw}" fill="none"/>`;
  let a=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${viewW} ${viewH}" style="min-width:${Math.max(0,p.n*46)}px" role="img" aria-label="パーテーション割付正面図"><defs><linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#aec9d7"/><stop offset=".53" stop-color="#eaf4f8"/><stop offset="1" stop-color="#a5c2d2"/></linearGradient></defs><rect width="100%" height="100%" fill="white"/><rect x="${X-5}" y="${Y-5}" width="${W+10}" height="${H+10}" rx="1" fill="${frame}"/>`;
  a+=line(X,Y-9,X,14)+line(X+W,Y-9,X+W,14)+line(X,23,X+W,23)+line(X-4,27,X+4,19)+line(X+W-4,27,X+W+4,19)+txt(X+W/2,17,'W '+fmt(p.w),17,ink,'font-weight="bold"');
- const hx=X+W+17;a+=line(X+W+8,Y,hx+5,Y)+line(X+W+8,Y+H,hx+5,Y+H)+line(hx,Y,hx,Y+H)+txt(hx+15,Y+H/2,'H '+fmt(p.h),15,ink,`font-weight="bold" transform="rotate(-90 ${hx+15} ${Y+H/2})"`);
+ const hx=X+W+28;a+=line(X+W+8,Y,hx+5,Y)+line(X+W+8,Y+H,hx+5,Y+H)+line(hx,Y,hx,Y+H)+txt(hx+15,Y+H/2,'H '+fmt(p.h),15,ink,`font-weight="bold" transform="rotate(-90 ${hx+15} ${Y+H/2})"`);
  const gaps=p.n>1?Math.min(W/(p.n-1)*.4,Math.max(2.2,W*p.g/p.w)):0;
- const paneW=W-gaps*(p.n-1),sum=p.rows.reduce((s,r)=>s+r.visible,0);let x=X;
+ const paneW=W-gaps*(p.n-1),sum=p.rows.reduce((s,r)=>s+r.visible,0);let x=X;const joints=[];
  for(const r of p.rows){
   const ww=paneW*r.visible/sum,cx=x+ww/2;
   a+=`<rect x="${x}" y="${Y}" width="${ww}" height="${H}" fill="url(#glass)" stroke="#7b9aaa" stroke-width=".8"/>`;
   if(ww>23)a+=`<path d="M${x+8} ${Y+20}l10 -14 M${x+15} ${Y+20}l10 -14" stroke="white" stroke-width="1.5" opacity=".9"/>`;
   a+=txt(cx,Y+H/2-3,r.i<=20?String.fromCharCode(0x2460+r.i-1):r.i,Math.min(20,ww/2.3),ink,'font-weight="bold"')+txt(cx,Y+H/2+15,r.weight.toFixed(1)+'kg',Math.min(12,ww/6.4),ink)+txt(cx,Y+H+24,'W'+r.w,Math.min(14,ww/5.6),blue,'font-weight="bold"');
+  if(r.i<p.n)joints.push(x+ww+gaps/2);
   x+=ww+gaps;
  }
+ // Each number is positioned directly over the corresponding seam or frame.
+ const anno=(x,y,value)=>txt(x,y,fmt(value),15,blue,'font-weight="bold" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"');
+ const midY=Y+H*.79;
+ for(const j of joints)a+=anno(j,midY,p.g);
+ a+=anno(X,midY,p.actual.l)+anno(X+W,midY,p.actual.r);
+ a+=anno(X+W/2,Y+5,p.actual.t)+anno(X+W/2,Y+H+5,p.actual.b);
+ a+=txt(X+W/2,Y+H+44,'枠・目地の青数字：飲込み（かかり代）・目地幅 mm',11,blue,'font-weight="bold"');
  return a+'</svg>';
 }
 function renderCenterGap(){
@@ -274,11 +287,11 @@ function render(){
  for(const id of ['cutcard','fittingcard'])$(id).hidden=!!p.error;
  if(p.error){$('status').innerHTML='<strong>入力確認</strong>'+p.error;$('drawing').innerHTML='';return}
  $('status').innerHTML='<strong>'+(bad?'寸法上の問題あり':'仮算定・仕様確認')+'</strong>'+[...p.issues,...p.notes].map(s=>s+'<br>').join('')+'枠の直角・実寸、必要かかり代、ガスケット・シール、施工条件を発注前に確認。';
- $('drawing').innerHTML='<div class="spec">'+'ガラス厚 '+p.t+'mm ／ '+p.n+'枚 ／ 目地 '+p.g+'mm</div>'+draw(p)+'<div class="spec" style="color:var(--blue);text-align:center">かかり代　上 '+fmt(p.actual.t)+' / 下 '+fmt(p.actual.b)+' / 左 '+fmt(p.actual.l)+' / 右 '+fmt(p.actual.r)+' mm</div>';
+ $('drawing').innerHTML='<div class="spec">'+'ガラス厚 '+p.t+'mm ／ '+p.n+'枚 ／ 目地 '+p.g+'mm</div>'+draw(p);
  $('cuts').innerHTML=groupRows(p.rows).map(r=>`<div class="cutgroup"><strong>W${r.w} × H${r.h}</strong><b>${r.qty}枚</b><small>1枚 ${r.weight.toFixed(1)} kg</small></div>`).join('');
  $('totals').innerHTML=`<div class="total"><span>総枚数</span><b>${p.n}枚</b></div><div class="total"><span>総重量（概算）</span><b>${p.total.toFixed(1)}kg</b></div>`;
  $('cuttable').innerHTML='<table><thead><tr><th>No.</th><th>出来W</th><th>出来H</th><th>重量kg</th></tr></thead><tbody>'+p.rows.map(r=>`<tr><td>${r.i}</td><td class="blue">${r.w}</td><td class="blue">${r.h}</td><td>${r.weight.toFixed(1)}</td></tr>`).join('')+'</tbody></table>';
- $('fitting').innerHTML='<div class="tablewrap"><table><thead><tr><th>位置</th><th>押縁</th><th>かかり代</th><th>端部クリア</th></tr></thead><tbody>'+Object.keys(axisNames).map(s=>`<tr><td>${axisNames[s]}</td><td>${p.sides[s]?'あり':'なし'}</td><td class="blue">${fmt(p.actual[s])}</td><td>${fmt(p.pocket[s]-p.actual[s])}</td></tr>`).join('')+'</tbody></table></div><p class="muted">芯入れ時の隙間：'+(p.face>0?'左 '+fmt(p.face)+'mm ／ 右 '+fmt(p.face)+'mm（理論値）':'確保不可')+'<br>切捨て余り：W '+fmt(p.remW)+'mm ／ H '+fmt(p.remH)+'mm<br>各枚は1mm単位。幅の整数端数は各枚に1mmずつ配分し、1mm未満の余りのみ対向する枠のかかり代から均等に控除します。目地は設定値を維持します。'+(p.fixedY?'<br>上下のかかり代は入力値を基準とした仮配置。下端の実際の支持条件で変わります。':'')+'</p>';
+ $('fitting').innerHTML='<div class="tablewrap"><table><thead><tr><th>位置</th><th>押縁</th><th>かかり代</th><th>端部クリア</th></tr></thead><tbody>'+Object.keys(axisNames).map(s=>`<tr><td>${axisNames[s]}</td><td>${p.sides[s]?'あり':'なし'}</td><td class="blue">${fmt(p.actual[s])}</td><td>${fmt(p.pocket[s]-p.actual[s])}</td></tr>`).join('')+'</tbody></table></div><p class="muted">芯入れ時の隙間：'+(p.face>0?'左 '+fmt(p.face)+'mm ／ 右 '+fmt(p.face)+'mm（理論値）':'確保不可')+'<br>幅の調整：左右のかかり代 各 '+(p.remW>0?'−':p.remW<0?'+':'')+fmt(Math.abs(p.remW)/2)+'mm ／ H切捨て余り '+fmt(p.remH)+'mm<br>'+ (p.equalized?'1枚だけ異なる幅を同寸に調整済み。':'幅の整数端数は各枚に1mmずつ配分。') +' 目地は設定値を維持します。'+(p.fixedY?'<br>上下のかかり代は入力値を基準とした仮配置。下端の実際の支持条件で変わります。':'')+'</p>';
 }
 for(const b of document.querySelectorAll('[data-side]'))b.onchange=()=>{sides[b.dataset.side]=!b.checked;refresh();render()};
 for(const id of ['thickness','gap'])$(id).addEventListener('change',render);
