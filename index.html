@@ -78,39 +78,92 @@ a.save{display:block;background:#52677b;text-align:center;color:white;text-decor
 #recordStatus,#pdfStatus{margin:6px 0 0}
 @media(max-width:350px){.card{padding:12px}.choices button{font-size:12px;padding:9px 2px}.sectiontitle{font-size:23px}.counts{grid-template-columns:1fr 32px 58px 32px}}
 @media print{@page{size:A4 landscape;margin:11mm}body{background:white}main{max-width:none;padding:0}h1{margin-top:0}.card{margin:0 0 8px;padding:0;break-inside:avoid}.settings,.no-print,.version{display:none!important}#drawing{overflow:visible}#drawing svg{max-height:80mm;min-width:0!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Compact touch-friendly input panel */
+main{padding:10px 12px 28px}
+h1{margin:8px 0 3px;font-size:clamp(20px,5.6vw,27px)}
+.version{margin-bottom:10px}
+.card{padding:12px;margin:10px 0;border-radius:12px}
+.sectiontitle{font-size:17px;text-align:left;margin:0 0 8px;letter-spacing:0}
+.grid{gap:6px 8px}
+label,.label{font-size:12px;margin-bottom:4px}
+input.measure{font-size:23px;min-height:44px;padding:5px 4px}
+.dim-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.compact input.measure,.compact select{font-size:17px;min-height:40px;padding:4px 3px;text-align:center;font-weight:800}
+.compact select{font-size:16px;padding:4px 6px}
+.compact label{white-space:nowrap}
+.options-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px;align-items:end}
+.compact-count{display:grid;grid-template-columns:29px minmax(0,1fr) 29px;gap:3px}
+.compact-count button{padding:0;min-height:40px;font-size:19px}
+.compact-count input.measure{padding:4px 1px}
+.side-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.side-check{display:flex;align-items:center;justify-content:center;gap:4px;min-height:40px;margin:0;padding:4px 2px;border:1px solid #b8c5d1;border-radius:7px;background:white;color:var(--ink);font-size:13px;cursor:pointer}
+.side-check:has(input:checked){background:#edf3f8;border-color:#9caec1}
+.side-check input{appearance:auto;-webkit-appearance:checkbox;accent-color:#172334;flex:none;width:16px;height:16px;margin:0;padding:0}
+.side-check small{font-size:10px;color:var(--muted)}
+.cover-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.cover-grid label{text-align:center}
+.setting{margin-top:8px}
+.details{margin-top:5px}
+details summary{padding:6px 0;font-size:12px}
+#drawing{margin:0;border:0;padding:0}
+#drawing .spec{font-size:12px;margin:0 0 2px}
+.center-gap{margin:10px 0 0;padding:7px}
+.center-gap .label{font-size:12px;margin-bottom:5px}
+.gap-space,.gap-glass{padding:5px 2px}
+.gap-space strong,.gap-glass strong{font-size:19px}
+.status{margin-top:8px;font-size:11px;padding:8px;line-height:1.45}
+.status strong{font-size:13px}
+@media(max-width:350px){.card{padding:10px}.compact label{font-size:11px}.compact-count{grid-template-columns:24px minmax(0,1fr) 24px}.side-check{font-size:12px}.side-check small{font-size:9px}}
+@media print{.settings,.no-print,.version{display:none!important}.card{padding:0}.center-gap{display:none}}
 </style>
 </head>
 <body>
 <main>
 <h1>パーテーションガラス採寸</h1>
-<div class="version">Ver.1.1　試作版</div>
-<section class="card">
-<h2 class="sectiontitle">ガラス割付正面図</h2>
-<div class="settings">
+<div class="version">Ver.1.2　試作版</div>
+<section class="card settings">
+<h2 class="sectiontitle">採寸・設定（mm）</h2>
 <div class="grid">
 <div><label for="w"><span class="req">必須</span> W 内々</label><input class="measure" id="w" inputmode="decimal" type="text" value="6000"></div>
 <div><label for="h"><span class="req">必須</span> H 内々</label><input class="measure" id="h" inputmode="decimal" type="text" value="2400"></div>
+</div>
+<div class="dim-grid compact">
 <div><label for="depth"><span class="req">必須</span> 飲込み深さ</label><input class="measure" id="depth" inputmode="decimal" type="text" value="20"></div>
 <div><label for="groove"><span class="req">必須</span> 溝幅</label><input class="measure" id="groove" inputmode="decimal" type="text" value="15"></div>
-<div><label for="beadHeight"><span class="req" id="beadRequired">必須</span> 押縁高さ</label><input class="measure" id="beadHeight" inputmode="decimal" type="text" value="20"></div>
+<div><label for="beadHeight"><span class="req" id="beadRequired" hidden>必須 </span>押縁高さ</label><input class="measure" id="beadHeight" inputmode="decimal" type="text" value="20"></div>
 </div>
-<div class="setting"><label>ガラス厚（mm）</label><div class="choices" data-target="thickness"><button data-val="8">8</button><button data-val="10">10</button><button data-val="12">12</button></div><input type="hidden" id="thickness" value="10"></div>
+<div class="options-grid compact">
+<div><label for="thickness">ガラス厚</label><select id="thickness"><option value="8">8 mm</option><option value="10" selected>10 mm</option><option value="12">12 mm</option></select></div>
+<div><label for="gap">突き合わせ目地</label><select id="gap"><option value="5" selected>5 mm</option><option value="6">6 mm</option><option value="7">7 mm</option><option value="8">8 mm</option><option value="9">9 mm</option><option value="10">10 mm</option></select></div>
+<div><label for="n">ガラス枚数</label><div class="compact-count"><button id="minus" aria-label="枚数を減らす">−</button><input class="measure" id="n" inputmode="numeric" type="text" value="4"><button id="plus" aria-label="枚数を増やす">＋</button></div></div>
+</div>
+<div class="setting"><div class="label">押縁なし（該当する辺にチェック）</div><div class="side-row" id="sidechoices">
+<label class="side-check"><input type="checkbox" data-side="t" checked>上 <small>なし</small></label>
+<label class="side-check"><input type="checkbox" data-side="b" checked>下 <small>なし</small></label>
+<label class="side-check"><input type="checkbox" data-side="l" checked>左 <small>なし</small></label>
+<label class="side-check"><input type="checkbox" data-side="r" checked>右 <small>なし</small></label>
+</div></div>
+<div class="setting compact"><div class="label">かかり代（mm）</div><div class="cover-grid">
+<div><label for="coverT">上</label><input class="measure" id="coverT" inputmode="decimal" type="text" value="7"></div>
+<div><label for="coverB">下</label><input class="measure" id="coverB" inputmode="decimal" type="text" value="7"></div>
+<div><label for="coverL">左壁側</label><input class="measure" id="coverL" inputmode="decimal" type="text" value="7"></div>
+<div><label for="coverR">右壁側</label><input class="measure" id="coverR" inputmode="decimal" type="text" value="7"></div>
+</div></div>
+<details class="details"><summary>詳細設定</summary>
+<div class="grid compact"><div><label for="clearance">挿入クリアランス</label><input id="clearance" class="measure" inputmode="decimal" type="text" value="5"></div><div><label for="minCover">必要かかり代（任意）</label><input id="minCover" class="measure" inputmode="decimal" type="text" placeholder="未設定"></div></div>
+<p class="muted">指定したかかり代をガラス寸法に加算します。整数mmに切り捨て、幅の余りは各枚に1mmずつ配分します。必要かかり代・挿入経路はメーカー・現場仕様に合わせて確認してください。</p>
+</details>
+</section>
+<section class="card">
+<h2 class="sectiontitle">ガラス割付正面図</h2>
+<div id="drawing"></div>
 <div class="center-gap" id="centerGap" role="status" aria-live="polite">
 <div class="label">芯入れ時の隙間（バックアップ材用）</div>
 <div class="gap-diagram"><div class="gap-space"><small>左側</small><strong id="gapLeft">—</strong></div><div class="gap-glass"><small>ガラス</small><strong id="gapThickness">—</strong></div><div class="gap-space"><small>右側</small><strong id="gapRight">—</strong></div></div>
 <p class="gap-note" id="gapNote"></p>
 </div>
-<div class="counts"><label for="n">ガラス枚数</label><button id="minus" aria-label="枚数を減らす">−</button><input class="measure" id="n" inputmode="numeric" type="text" value="4"><button id="plus" aria-label="枚数を増やす">＋</button></div>
-<div class="setting"><label>押縁の有無（タップで切替）</label><div class="choices" style="--cols:4" id="sidechoices"><button class="sidebutton" data-side="t" aria-pressed="true">上<small>あり</small></button><button class="sidebutton" data-side="b" aria-pressed="true">下<small>あり</small></button><button class="sidebutton" data-side="l" aria-pressed="true">左<small>あり</small></button><button class="sidebutton" data-side="r" aria-pressed="true">右<small>あり</small></button></div></div>
-<div class="setting"><label>突き合わせ目地（mm）</label><div class="choices" style="--cols:6" data-target="gap"><button data-val="5">5</button><button data-val="6">6</button><button data-val="7">7</button><button data-val="8">8</button><button data-val="9">9</button><button data-val="10">10</button></div><input type="hidden" id="gap" value="5"></div>
-
-<details class="details"><summary>詳細設定</summary>
-<div class="grid"><div><label for="clearance">端部クリアランス</label><input id="clearance" class="measure" inputmode="decimal" type="text" value="5"></div><div><label for="minCover">必要かかり代（任意）</label><input id="minCover" class="measure" inputmode="decimal" type="text" placeholder="未設定"></div></div>
-<p class="muted">数値はすべてmm。押縁ありの辺は押縁高さ、なしの辺は飲込み深さを基準に端部クリアランスを控除します。対向する固定溝は同じ深さと仮定。必要かかり代はメーカー・現場仕様に合わせて設定してください。</p>
-</details>
-</div>
 <div id="status" class="status" role="status"></div>
-<div id="drawing"></div>
 </section>
 <section class="card" id="cutcard"><h2>ガラス出来寸法（mm）</h2>
 <div id="cuts"></div><div id="totals" class="totals"></div>
@@ -128,8 +181,9 @@ a.save{display:block;background:#52677b;text-align:center;color:white;text-decor
 'use strict';
 const $=id=>document.getElementById(id);
 const axisNames={t:'上',b:'下',l:'左',r:'右'};
-const sides={t:true,b:true,l:true,r:true};
-const ids=['w','h','depth','groove','beadHeight','thickness','n','gap','clearance','minCover','opening'];
+const sides={t:false,b:false,l:false,r:false};
+const coverIds={t:'coverT',b:'coverB',l:'coverL',r:'coverR'};
+const ids=['w','h','depth','groove','beadHeight','thickness','n','gap','coverT','coverB','coverL','coverR','clearance','minCover','opening'];
 let current=null,pdfFile=null,pdfUrl=null,pdfToken=0;
 const norm=s=>String(s).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/．/g,'.').replace(/[,，]/g,'').trim();
 const number=s=>/^\d+(?:\.\d*)?$|^\.\d+$/.test(norm(s))?Number(norm(s)):NaN;
@@ -146,35 +200,39 @@ function calculate(data){
  if(w-(n-1)*g<=0)return {error:'目地を引いた有効幅がありません。'};
  const fixedX=n===1&&!data.sides.l&&!data.sides.r, fixedY=!data.sides.t&&!data.sides.b;
  const pocket=Object.fromEntries(Object.keys(axisNames).map(s=>[s,data.sides[s]?bead:d]));
- const target=Object.fromEntries(Object.keys(axisNames).map(s=>[s,pocket[s]-c]));
- // Both opposite grooves fixed: the sum of hypothetical bites cannot exceed the insertion depth less the insertion clearance.
- if(fixedX)target.l=target.r=(d-c)/2;
- if(fixedY)target.t=target.b=(d-c)/2;
+ const target=Object.fromEntries(Object.keys(axisNames).map(s=>[s,number(data[coverIds[s]])]));
+ if(!Object.values(target).every(v=>Number.isFinite(v)&&v>0))return {error:'上下左右のかかり代を正の数値で入力してください。'};
  const rawH=h+target.t+target.b,cutH=floor(rawH);
+ const rawTotalW=w-(n-1)*g+target.l+target.r,rawW=rawTotalW/n,baseW=floor(rawW);
+ const integerTotalW=floor(rawTotalW),extra=integerTotalW-baseW*n;
+ // Distribute whole-millimeter remainder among panes, preserving the specified bites for integer inputs.
  const rows=Array.from({length:n},(_,i)=>{
-  const cover=(i===0?target.l:0)+(i===n-1?target.r:0);
-  const rawW=(w-(n-1)*g+target.l+target.r)/n;
-  const cutW=floor(rawW);
-  return {i:i+1,rawW,w:cutW,h:cutH,weight:kg(cutW,cutH,t),cover};
+  const cutW=baseW+(i<extra?1:0);
+  return {i:i+1,rawW,w:cutW,h:cutH,weight:kg(cutW,cutH,t)};
  });
- const remW=rows.reduce((sum,r)=>sum+r.rawW-r.w,0),remH=rawH-cutH;
+ const remW=Math.max(0,rawTotalW-integerTotalW),remH=Math.max(0,rawH-cutH);
  const actual={l:target.l-remW/2,r:target.r-remW/2,t:target.t-remH/2,b:target.b-remH/2};
  if(rows.some(r=>r.w<=0)||cutH<=0||Object.values(actual).some(v=>v<=0))return {error:'丸め後に必要なかかり代を確保できません。割付枚数・寸法を見直してください。'};
  for(const r of rows){r.cover=(r.i===1?actual.l:0)+(r.i===n?actual.r:0);r.visible=r.w-r.cover;}
  if(rows.some(r=>r.visible<=0))return {error:'見付幅が不足しています。'};
  const face=(groove-t)/2,issues=[],notes=[];
  if(face<=0)issues.push('溝幅がガラス厚以下です。');
+ for(const s of Object.keys(axisNames)){
+  if(target[s]>pocket[s]-c+1e-9)issues.push(axisNames[s]+'のかかり代が有効な溝深さ（クリアランス控除後）を超えています。');
+ }
+ if(fixedY&&target.t+target.b>d-c+1e-9)issues.push('上下固定：かかり代の合計が挿入可能な深さ（仮定）を超えています。');
+ if(fixedX&&target.l+target.r>d-c+1e-9)issues.push('左右固定・1枚：かかり代の合計が挿入可能な深さ（仮定）を超えています。');
+ if(remW>1e-9||remH>1e-9)notes.push('1mm単位への切捨てにより、実際のかかり代が指定値より小さくなります。');
  if(min!==null&&Object.values(actual).some(v=>v+1e-9<min))issues.push('設定した必要かかり代を下回っています。');
  if(min===null)notes.push('必要かかり代は未設定です。');
  if(!Object.values(data.sides).every(Boolean))notes.push('押縁なしの納まりは仮算定です。挿入経路・下端のかい物・枠の実形状を現場で確認してください。');
- if(fixedY)notes.push('上下固定：同深さの溝に直線的に突き込む場合の仮の均等かかり代です。');
- if(fixedX)notes.push('左右固定・1枚：横方向の仮の均等かかり代です。');
+ if(fixedY)notes.push('上下固定：同深さの溝に直線的に突き込む場合の仮算定です。');
+ if(fixedX)notes.push('左右固定・1枚：横方向の仮算定です。');
  if(n>1&&(!data.sides.l||!data.sides.r))notes.push('左右固定端：施工順序と隣接ガラスの移動余地を別途確認してください。');
  return {w,h,d,groove,bead,hasBead,pocket,t,n,g,c,min,rows,rawH,cutH,remW,remH,actual,target,face,fixedX,fixedY,issues,notes,sides:data.sides,opening:data.opening,total:rows.reduce((s,r)=>s+r.weight,0)};
 }
 function refresh(){
- document.querySelectorAll('[data-target]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.val===$(g.dataset.target).value))));
- document.querySelectorAll('[data-side]').forEach(b=>{const v=sides[b.dataset.side];b.setAttribute('aria-pressed',String(v));b.querySelector('small').textContent=v?'あり':'なし'});
+ document.querySelectorAll('[data-side]').forEach(b=>{const v=sides[b.dataset.side];b.checked=!v;b.parentElement.querySelector('small').textContent=v?'あり':'なし'});
 }
 function clearPdf(){pdfToken++;pdfFile=null;if(pdfUrl){URL.revokeObjectURL(pdfUrl);pdfUrl=null}$('share').hidden=true;$('download').hidden=true;$('download').removeAttribute('href');$('pdfStatus').textContent='';}
 function groupRows(rows){const m=new Map();for(const r of rows){const k=r.w+'x'+r.h;if(!m.has(k))m.set(k,{...r,qty:0});m.get(k).qty++}return [...m.values()]}
@@ -216,16 +274,16 @@ function render(){
  for(const id of ['cutcard','fittingcard'])$(id).hidden=!!p.error;
  if(p.error){$('status').innerHTML='<strong>入力確認</strong>'+p.error;$('drawing').innerHTML='';return}
  $('status').innerHTML='<strong>'+(bad?'寸法上の問題あり':'仮算定・仕様確認')+'</strong>'+[...p.issues,...p.notes].map(s=>s+'<br>').join('')+'枠の直角・実寸、必要かかり代、ガスケット・シール、施工条件を発注前に確認。';
- $('drawing').innerHTML='<div class="spec">'+'ガラス厚 '+p.t+'mm ／ '+p.n+'枚 ／ 目地 '+p.g+'mm</div>'+draw(p);
+ $('drawing').innerHTML='<div class="spec">'+'ガラス厚 '+p.t+'mm ／ '+p.n+'枚 ／ 目地 '+p.g+'mm</div>'+draw(p)+'<div class="spec" style="color:var(--blue);text-align:center">かかり代　上 '+fmt(p.actual.t)+' / 下 '+fmt(p.actual.b)+' / 左 '+fmt(p.actual.l)+' / 右 '+fmt(p.actual.r)+' mm</div>';
  $('cuts').innerHTML=groupRows(p.rows).map(r=>`<div class="cutgroup"><strong>W${r.w} × H${r.h}</strong><b>${r.qty}枚</b><small>1枚 ${r.weight.toFixed(1)} kg</small></div>`).join('');
  $('totals').innerHTML=`<div class="total"><span>総枚数</span><b>${p.n}枚</b></div><div class="total"><span>総重量（概算）</span><b>${p.total.toFixed(1)}kg</b></div>`;
  $('cuttable').innerHTML='<table><thead><tr><th>No.</th><th>出来W</th><th>出来H</th><th>重量kg</th></tr></thead><tbody>'+p.rows.map(r=>`<tr><td>${r.i}</td><td class="blue">${r.w}</td><td class="blue">${r.h}</td><td>${r.weight.toFixed(1)}</td></tr>`).join('')+'</tbody></table>';
- $('fitting').innerHTML='<div class="tablewrap"><table><thead><tr><th>位置</th><th>押縁</th><th>かかり代</th><th>端部クリア</th></tr></thead><tbody>'+Object.keys(axisNames).map(s=>`<tr><td>${axisNames[s]}</td><td>${p.sides[s]?'あり':'なし'}</td><td class="blue">${fmt(p.actual[s])}</td><td>${fmt(p.pocket[s]-p.actual[s])}</td></tr>`).join('')+'</tbody></table></div><p class="muted">芯入れ時の隙間：'+(p.face>0?'左 '+fmt(p.face)+'mm ／ 右 '+fmt(p.face)+'mm（理論値）':'確保不可')+'<br>切捨て余り：W '+fmt(p.remW)+'mm ／ H '+fmt(p.remH)+'mm<br>余りは対向する枠のかかり代に均等配分した仮定です。突合せ目地は設定値を維持します。'+(p.fixedY?'<br>上下のかかり代は仮に均等配置。下端の実際の支持条件で変わります。':'')+'</p>';
+ $('fitting').innerHTML='<div class="tablewrap"><table><thead><tr><th>位置</th><th>押縁</th><th>かかり代</th><th>端部クリア</th></tr></thead><tbody>'+Object.keys(axisNames).map(s=>`<tr><td>${axisNames[s]}</td><td>${p.sides[s]?'あり':'なし'}</td><td class="blue">${fmt(p.actual[s])}</td><td>${fmt(p.pocket[s]-p.actual[s])}</td></tr>`).join('')+'</tbody></table></div><p class="muted">芯入れ時の隙間：'+(p.face>0?'左 '+fmt(p.face)+'mm ／ 右 '+fmt(p.face)+'mm（理論値）':'確保不可')+'<br>切捨て余り：W '+fmt(p.remW)+'mm ／ H '+fmt(p.remH)+'mm<br>各枚は1mm単位。幅の整数端数は各枚に1mmずつ配分し、1mm未満の余りのみ対向する枠のかかり代から均等に控除します。目地は設定値を維持します。'+(p.fixedY?'<br>上下のかかり代は入力値を基準とした仮配置。下端の実際の支持条件で変わります。':'')+'</p>';
 }
-for(const g of document.querySelectorAll('[data-target]'))g.querySelectorAll('button').forEach(b=>b.onclick=()=>{$(g.dataset.target).value=b.dataset.val;refresh();render()});
-for(const b of document.querySelectorAll('[data-side]'))b.onclick=()=>{sides[b.dataset.side]=!sides[b.dataset.side];refresh();render()};
+for(const b of document.querySelectorAll('[data-side]'))b.onchange=()=>{sides[b.dataset.side]=!b.checked;refresh();render()};
+for(const id of ['thickness','gap'])$(id).addEventListener('change',render);
 for(const [id,delta] of [['minus',-1],['plus',1]])$(id).onclick=()=>{$('n').value=String(Math.max(1,Math.min(60,(Math.floor(number($('n').value))||1)+delta)));render()};
-for(const id of ['w','h','depth','groove','beadHeight','n','clearance','minCover']){
+for(const id of ['w','h','depth','groove','beadHeight','n','coverT','coverB','coverL','coverR','clearance','minCover']){
  const e=$(id);e.addEventListener('focus',()=>e.select());e.addEventListener('input',()=>{e.value=norm(e.value);render()});
 }
 $('opening').oninput=render;
@@ -234,7 +292,19 @@ function getRecords(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}cat
 function populateRecords(){const list=$('records');list.replaceChildren(new Option('選択してください',''));for(const r of getRecords())list.add(new Option(r.opening+' ／ W'+r.w+'×H'+r.h,r.opening))}
 function setRecords(data){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch{return false}}
 $('store').onclick=()=>{const data=readInput(),p=calculate(data);if(p.error||p.issues?.length){$('recordStatus').textContent='寸法を確認してください。';return}data.opening=data.opening.trim();if(!data.opening){$('recordStatus').textContent='開口番号を入力してください。';return}let records=getRecords().filter(r=>r.opening!==data.opening);records.push(data);if(setRecords(records)){populateRecords();$('records').value=data.opening;$('recordStatus').textContent='保存しました。'}else $('recordStatus').textContent='この環境では保存できません。'};
-$('load').onclick=()=>{const r=getRecords().find(r=>r.opening===$('records').value);if(!r)return;for(const id of ids)$(id).value=r[id]??(id==='beadHeight'?r.depth:$(id).defaultValue);Object.assign(sides,r.sides);refresh();render();$('recordStatus').textContent='読み込みました。'};
+function migrateRecord(r){
+ if(Object.values(coverIds).every(id=>r[id]!=null))return r;
+ const d=number(r.depth),c=number(r.clearance),bead=number(r.beadHeight??r.depth),n=number(r.n),w=number(r.w),h=number(r.h),g=number(r.gap);
+ const target=Object.fromEntries(Object.keys(axisNames).map(s=>[s,(r.sides[s]?bead:d)-c]));
+ if(n===1&&!r.sides.l&&!r.sides.r)target.l=target.r=(d-c)/2;
+ if(!r.sides.t&&!r.sides.b)target.t=target.b=(d-c)/2;
+ const rawTotal=w-(n-1)*g+target.l+target.r;
+ const rawH=h+target.t+target.b;
+ const extraW=rawTotal-n*floor(rawTotal/n),extraH=rawH-floor(rawH);
+ const actual={l:target.l-extraW/2,r:target.r-extraW/2,t:target.t-extraH/2,b:target.b-extraH/2};
+ return {...r,...Object.fromEntries(Object.keys(coverIds).map(s=>[coverIds[s],String(actual[s])]))};
+}
+$('load').onclick=()=>{let r=getRecords().find(r=>r.opening===$('records').value);if(!r)return;r=migrateRecord(r);for(const id of ids)$(id).value=r[id]??(id==='beadHeight'?r.depth:($(id).defaultValue??$(id).value));Object.assign(sides,r.sides);refresh();render();$('recordStatus').textContent='読み込みました。'};
 $('remove').onclick=()=>{const k=$('records').value;if(k&&confirm(k+' を削除しますか？')&&setRecords(getRecords().filter(r=>r.opening!==k))){populateRecords();$('recordStatus').textContent='削除しました。'}};
 function pdfBytes(images){
  const enc=new TextEncoder(),parts=[],offsets=[0];let len=0;
@@ -251,7 +321,7 @@ async function makePDF(p){
  const groups=groupRows(p.rows),pages=[];let at=0;
  do{const c=document.createElement('canvas');c.width=1600;c.height=1131;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1600,1131);
  const text=(s,x,y,size=26,color='#172334',bold=false,align='left',max)=>{ctx.font=(bold?'bold ':'')+size+'px sans-serif';ctx.fillStyle=color;ctx.textAlign=align;if(max)ctx.fillText(s,x,y,max);else ctx.fillText(s,x,y)};
- text('パーテーションガラス採寸　仮手配図',56,66,40,'#172334',true);text('開口：'+p.opening+'　W'+fmt(p.w)+' × H'+fmt(p.h)+'　ガラス厚 '+p.t+'mm　'+p.n+'枚',56,111,27,'#172334',false,'left',1480);text('飲込み深さ '+fmt(p.d)+' ／ 溝幅 '+fmt(p.groove)+' ／ 押縁高さ '+(p.hasBead?fmt(p.bead):'なし')+' ／ 目地 '+p.g+' ／ 端部クリア '+fmt(p.c)+' mm',56,148,24,'#172334',false,'left',1480);
+ text('パーテーションガラス採寸　仮手配図',56,66,40,'#172334',true);text('開口：'+p.opening+'　W'+fmt(p.w)+' × H'+fmt(p.h)+'　ガラス厚 '+p.t+'mm　'+p.n+'枚',56,111,27,'#172334',false,'left',1480);text('飲込み深さ '+fmt(p.d)+' ／ 溝幅 '+fmt(p.groove)+' ／ 押縁高さ '+(p.hasBead?fmt(p.bead):'なし')+' ／ 目地 '+p.g+' ／ 挿入クリア '+fmt(p.c)+' mm',56,148,24,'#172334',false,'left',1480);
  let y=180;
  if(pages.length===0){const scale=Math.min(1480/im.naturalWidth,385/im.naturalHeight);ctx.drawImage(im,(1600-im.naturalWidth*scale)/2,y,im.naturalWidth*scale,im.naturalHeight*scale);y+=im.naturalHeight*scale+38;}
  text('ガラス出来寸法（mm）',56,y,30,'#172334',true);text('納まり寸法（mm）',900,y,30,'#172334',true);let yy=y+43;
